@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creator Upload Tracker — free, offline, no sign-up</title>
+<meta name="description" content="Track video uploads, store orders and next tasks in one premium dashboard. Free, works offline, your data stays in your browser.">
+<style>
+:root{--navy:#0b1f3a;--navy2:#122c52;--gold:#d4af37;--gold2:#f2d57e;--bg:#f4f6fb;--card:#fff;--ink:#16233a;--muted:#64748f;--line:#e3e9f4;--red:#e5484d;--green:#1f9d63;--blue:#2563eb;--pink:#e85d8a;--orange:#f08c2e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+button{font:inherit;cursor:pointer;border:0}
+input,select,textarea{font:inherit;width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+label{font-size:.82rem;font-weight:700;color:var(--muted);display:block;margin:12px 0 5px}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 90px}
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 65%,#1d4070 100%);color:#fff;border-radius:24px;padding:26px 24px;position:relative;overflow:hidden;box-shadow:0 18px 40px rgba(11,31,58,.28)}
+.hero:after{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(212,175,55,.45),transparent 70%)}
+.hero h1{font-size:clamp(1.5rem,4vw,2.2rem);letter-spacing:-.02em}
+.hero h1 span{color:var(--gold2)}
+.hero p{color:#c7d4ea;margin-top:6px;max-width:560px;line-height:1.5}
+.hero-top{display:flex;gap:22px;align-items:center;flex-wrap:wrap;position:relative;z-index:1}
+.ring{position:relative;width:118px;height:118px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .num b{font-size:1.7rem;color:var(--gold2);line-height:1}
+.ring .num small{color:#c7d4ea;font-size:.68rem;font-weight:700;letter-spacing:.08em}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:20px;position:relative;z-index:1}
+.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px 16px;backdrop-filter:blur(4px)}
+.stat b{font-size:1.55rem;display:block}
+.stat small{color:#c7d4ea;font-weight:700;font-size:.75rem;letter-spacing:.05em;text-transform:uppercase}
+.bar{height:7px;background:rgba(255,255,255,.18);border-radius:99px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .6s ease}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 6px}
+.chip{padding:9px 16px;border-radius:99px;background:#fff;border:1.5px solid var(--line);font-weight:700;color:var(--muted);transition:.2s}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip:hover{transform:translateY(-1px)}
+section{margin-top:26px}
+.sec-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.sec-head .dot{width:14px;height:14px;border-radius:5px;flex:none}
+.sec-head h2{font-size:1.15rem}
+.sec-head .count{color:var(--muted);font-weight:700;font-size:.85rem}
+.sec-bar{flex:1;height:7px;background:#e8edf6;border-radius:99px;overflow:hidden;min-width:60px}
+.sec-bar i{display:block;height:100%;border-radius:99px;transition:width .6s ease}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 4px 14px rgba(11,31,58,.05);animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card.over{border-color:var(--red);box-shadow:0 4px 18px rgba(229,72,77,.18)}
+.card h3{font-size:1.02rem;line-height:1.35}
+.meta{color:var(--muted);font-size:.85rem;margin-top:5px;line-height:1.5}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:13px}
+.pill{padding:8px 14px;border-radius:99px;font-weight:800;font-size:.82rem;color:#fff;transition:.2s}
+.pill:hover{transform:scale(1.05)}
+.pill.done{background:var(--green)!important}
+.due{font-size:.8rem;font-weight:800;padding:7px 11px;border-radius:99px;background:#eef2fa;color:var(--muted)}
+.due.today{background:#fff3d6;color:#9a7400}
+.due.over{background:var(--red);color:#fff;animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.65}}
+.icon-btn{margin-left:auto;background:#f1f4fa;color:var(--muted);width:34px;height:34px;border-radius:10px;font-size:.95rem}
+.icon-btn+.icon-btn{margin-left:0}
+.icon-btn:hover{background:#e3e9f4;color:var(--ink)}
+.empty{background:#fff;border:1.5px dashed var(--line);border-radius:18px;padding:26px;text-align:center;color:var(--muted);font-weight:600}
+.next-panel{background:linear-gradient(180deg,#fffdf4,#fff);border:2px solid var(--gold);border-radius:20px;padding:18px}
+.next-item{display:flex;gap:13px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid #f3ead0}
+.next-item:last-child{border-bottom:0}
+.next-item .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--navy);color:var(--gold2);font-weight:800;display:grid;place-items:center}
+.next-item .body{flex:1}
+.next-item.done h3{text-decoration:line-through;color:var(--muted)}
+.check{flex:none;width:34px;height:34px;border-radius:11px;border:2px solid var(--gold);background:#fff;color:var(--green);font-weight:900}
+.check.on{background:var(--green);border-color:var(--green);color:#fff}
+.fab{position:fixed;right:20px;bottom:22px;background:linear-gradient(135deg,var(--gold),#b8912a);color:#231a00;font-weight:900;font-size:1rem;padding:16px 24px;border-radius:99px;box-shadow:0 14px 30px rgba(184,145,42,.45);z-index:20;transition:.2s}
+.fab:hover{transform:translateY(-2px) scale(1.03)}
+.sheet-bg{position:fixed;inset:0;background:rgba(11,31,58,.55);display:none;z-index:30}
+.sheet-bg.open{display:block}
+.sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:min(560px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:24px 24px 0 0;padding:22px;z-index:31;transition:transform .3s ease}
+.sheet.open{transform:translate(-50%,0)}
+.sheet h2{font-size:1.2rem}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.type-btn{padding:13px 6px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:800;color:var(--muted)}
+.type-btn.on{border-color:var(--gold);background:#fff8e1;color:var(--ink)}
+.actions{display:flex;gap:10px;margin-top:20px}
+.btn{flex:1;padding:14px;border-radius:14px;font-weight:900}
+.btn.primary{background:var(--navy);color:#fff}
+.btn.ghost{background:#eef2fa;color:var(--ink)}
+.btn.danger{background:#fdecec;color:var(--red);flex:none;padding:14px 18px}
+.toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:99px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:40;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:38px;line-height:1.7}
+footer a{color:var(--navy);font-weight:700}
+@media(max-width:560px){.hero{padding:20px 16px}.grid{grid-template-columns:1fr}.ring{width:96px;height:96px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="ring" aria-label="Overall progress">
+        <svg width="118" height="118" viewBox="0 0 118 118">
+          <circle cx="59" cy="59" r="50" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="11"/>
+          <circle id="ringArc" cx="59" cy="59" r="50" fill="none" stroke="#d4af37" stroke-width="11" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314"/>
+        </svg>
+        <div class="num"><div><b id="ringPct">0%</b><br><small>DONE</small></div></div>
+      </div>
+      <div>
+        <h1>Creator <span>Upload Tracker</span></h1>
+        <p>Uploads, store orders and next tasks — one dashboard. Free, no sign-up, works offline. Your data stays in your browser.</p>
+        <p style="margin-top:10px;font-weight:800;color:#f2d57e" id="heroLeft"></p>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <nav class="filters" id="filters"></nav>
+  <main id="board"></main>
+
+  <footer>
+    Built by <a href="https://github.com/globalpickhub">Global Pick Hub</a> · MIT licensed · Data is stored only in your browser (localStorage) — clearing browser data clears the tracker.
+  </footer>
+</div>
+
+<button class="fab" id="addBtn">+ Add item</button>
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <h2 id="sheetTitle">Add item</h2>
+  <div class="types" id="typeBtns">
+    <button class="type-btn" data-type="upload">🎬 Upload</button>
+    <button class="type-btn" data-type="order">🛒 Order</button>
+    <button class="type-btn" data-type="task">⭐ Next task</button>
+  </div>
+  <label for="fTitle">Title</label>
+  <input id="fTitle" placeholder="e.g. Kitchen gadget Shorts video">
+  <div id="uploadFields">
+    <label for="fChannel">Channel / brand</label>
+    <input id="fChannel" placeholder="e.g. My Main Channel" list="channels">
+    <datalist id="channels"></datalist>
+  </div>
+  <div id="orderFields" style="display:none">
+    <label for="fBuyer">Buyer</label>
+    <input id="fBuyer" placeholder="Buyer name or email">
+    <label for="fAmount">Amount</label>
+    <input id="fAmount" placeholder="e.g. 19 USDT">
+  </div>
+  <label for="fDate">Date (optional)</label>
+  <input id="fDate" type="date">
+  <label for="fNote">Note (optional)</label>
+  <textarea id="fNote" rows="2" placeholder="Anything to remember"></textarea>
+  <div class="actions">
+    <button class="btn danger" id="deleteBtn" style="display:none">Delete</button>
+    <button class="btn ghost" id="cancelBtn">Cancel</button>
+    <button class="btn primary" id="saveBtn">Save</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const KEY = "creator-upload-tracker-v1";
+const FLOWS = {
+  upload: ["Idea","Script","Making","Ready","Uploaded"],
+  order: ["New","Paid","Delivered"],
+  task: ["To do","Done"]
+};
+const ICONS = {Idea:"💡",Script:"📝",Making:"🎬",Ready:"✅",Uploaded:"🚀",New:"🆕",Paid:"💰",Delivered:"📦","To do":"⭐",Done:"✔️"};
+const COLORS = {Idea:"#64748f",Script:"#7c5cd6",Making:"#f08c2e",Ready:"#2563eb",Uploaded:"#1f9d63",New:"#e85d8a",Paid:"#b8912a",Delivered:"#1f9d63","To do":"#0b1f3a",Done:"#1f9d63"};
+const CHANNEL_COLORS = ["#0b1f3a","#e85d8a","#2563eb","#f08c2e","#1f9d63","#7c5cd6","#0e7490"];
+
+let items = load();
+let filter = "all";
+let editingId = null;
+let formType = "upload";
+
+function load(){
+  try{ const raw = localStorage.getItem(KEY); if(raw) return JSON.parse(raw); }catch(e){}
+  return [
+    {id:uid(),type:"upload",title:"Example: kitchen gadget Shorts",channel:"Main Channel",status:1,date:todayOffset(2),note:"Delete me and add your own."},
+    {id:uid(),type:"upload",title:"Example: cartoon nursery rhyme",channel:"Kids Channel",status:0,date:todayOffset(5),note:""},
+    {id:uid(),type:"order",title:"Example: template pack order",buyer:"buyer@example.com",amount:"19 USDT",status:0,date:todayOffset(0),note:""},
+    {id:uid(),type:"task",title:"Example: plan next week's uploads",status:0,date:todayOffset(1),note:""}
+  ];
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(items)); }catch(e){} }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function todayOffset(n){ const d=new Date(); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function esc(s){ return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function isDone(it){ return it.status >= FLOWS[it.type].length - 1; }
+function dueInfo(it){
+  if(!it.date || isDone(it)) return null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const d = new Date(it.date + "T00:00:00");
+  const diff = Math.round((d - today) / 86400000);
+  if(diff < 0) return {cls:"over", text:"⚠ " + (-diff) + "d overdue"};
+  if(diff === 0) return {cls:"today", text:"📅 Today"};
+  if(diff === 1) return {cls:"today", text:"📅 Tomorrow"};
+  return {cls:"", text:"📅 " + d.toLocaleDateString(undefined,{month:"short",day:"numeric"})};
+}
+function channelColor(name){
+  let h=0; for(const c of String(name||"")) h=(h*31 + c.charCodeAt(0))>>>0;
+  return CHANNEL_COLORS[h % CHANNEL_COLORS.length];
+}
+function pct(list){ return list.length ? Math.round(list.filter(isDone).length / list.length * 100) : 0; }
+
+function render(){
+  save();
+  const uploads = items.filter(i=>i.type==="upload");
+  const orders  = items.filter(i=>i.type==="order");
+  const tasks   = items.filter(i=>i.type==="task");
+  const left = items.filter(i=>!isDone(i)).length;
+  const overall = pct(items);
+  document.getElementById("ringPct").textContent = overall + "%";
+  document.getElementById("ringArc").style.strokeDashoffset = 314 - 314 * overall / 100;
+  document.getElementById("heroLeft").textContent = left === 0 && items.length ? "🎉 Everything is done!" : left + " item" + (left===1?"":"s") + " left to finish";
+  document.getElementById("stats").innerHTML = [
+    ["🎬 Uploads", uploads], ["🛒 Orders", orders], ["⭐ Next tasks", tasks]
+  ].map(([label,list]) =>
+    `<div class="stat"><small>${label}</small><b>${list.filter(isDone).length}/${list.length}</b><div class="bar"><i style="width:${pct(list)}%"></i></div></div>`
+  ).join("");
+
+  const channels = [...new Set(uploads.map(u=>u.channel).filter(Boolean))];
+  document.getElementById("channels").innerHTML = channels.map(c=>`<option value="${esc(c)}">`).join("");
+  const filterDefs = [["all","All"],["upload","🎬 Uploads"],["order","🛒 Orders"],["task","⭐ Next tasks"]]
+    .concat(channels.map(c=>["ch:"+c, c]));
+  if(!filterDefs.some(([v])=>v===filter)) filter = "all";
+  document.getElementById("filters").innerHTML = filterDefs.map(([v,label]) =>
+    `<button class="chip ${filter===v?"on":""}" data-filter="${esc(v)}">${esc(label)}</button>`).join("");
+
+  const showUploads = filter==="all" || filter==="upload" || filter.startsWith("ch:");
+  const showOrders = filter==="all" || filter==="order";
+  const showTasks = filter==="all" || filter==="task";
+  let html = "";
+
+  if(showUploads){
+    const byChannel = {};
+    uploads.forEach(u=>{ const c=u.channel||"Uploads"; (byChannel[c]=byChannel[c]||[]).push(u); });
+    const names = Object.keys(byChannel).filter(c=>!filter.startsWith("ch:") || filter==="ch:"+c);
+    if(!names.length) html += section("🎬 Uploads","#0b1f3a",[],"No uploads yet. Tap + Add item to plan your first video.");
+    names.forEach(c=>{ html += section("🎬 " + c, channelColor(c), byChannel[c]); });
+  }
+  if(showOrders) html += section("🛒 Store orders","#2563eb",orders,"No orders yet. New orders will appear here.");
+  if(showTasks) html += taskSection(tasks);
+  document.getElementById("board").innerHTML = html;
+}
+
+function section(title,color,list,emptyText){
+  const cards = list.length ? `<div class="grid">${list.map(card).join("")}</div>`
+    : `<div class="empty">${esc(emptyText||"Nothing here yet.")}</div>`;
+  return `<section>
+    <div class="sec-head"><span class="dot" style="background:${color}"></span><h2>${esc(title)}</h2>
+    <span class="count">${list.filter(isDone).length}/${list.length} done</span>
+    <div class="sec-bar"><i style="width:${pct(list)}%;background:${color}"></i></div></div>
+    ${cards}</section>`;
+}
+
+function card(it){
+  const status = FLOWS[it.type][it.status];
+  const due = dueInfo(it);
+  const meta = [];
+  if(it.type==="order"){ if(it.buyer) meta.push("👤 " + esc(it.buyer)); if(it.amount) meta.push("💵 " + esc(it.amount)); }
+  if(it.note) meta.push(esc(it.note));
+  return `<article class="card ${due&&due.cls==="over"?"over":""}">
+    <h3>${esc(it.title)}</h3>
+    ${meta.length?`<p class="meta">${meta.join(" · ")}</p>`:""}
+    <div class="row">
+      <button class="pill ${isDone(it)?"done":""}" style="background:${COLORS[status]}" data-advance="${it.id}" title="Tap to move to next step">${ICONS[status]} ${esc(status)}${isDone(it)?"":" →"}</button>
+      ${due?`<span class="due ${due.cls}">${due.text}</span>`:""}
+      <button class="icon-btn" data-edit="${it.id}" title="Edit">✏️</button>
+      <button class="icon-btn" data-del="${it.id}" title="Delete">🗑️</button>
+    </div></article>`;
+}
+
+function taskSection(tasks){
+  const body = tasks.length ? tasks.map((it,idx)=>{
+    const due = dueInfo(it);
+    return `<div class="next-item ${isDone(it)?"done":""}">
+      <span class="n">${idx+1}</span>
+      <div class="body"><h3>${esc(it.title)}</h3>
+      ${it.note?`<p class="meta">${esc(it.note)}</p>`:""}
+      <div class="row">${due?`<span class="due ${due.cls}">${due.text}</span>`:""}
+      <button class="icon-btn" data-edit="${it.id}" title="Edit">✏️</button>
+      <button class="icon-btn" data-del="${it.id}" title="Delete">🗑️</button></div></div>
+      <button class="check ${isDone(it)?"on":""}" data-advance="${it.id}" title="Mark done / undo">${isDone(it)?"✓":""}</button>
+    </div>`;
+  }).join("") : `<div class="empty">No next tasks. Add the one thing you should do next.</div>`;
+  return `<section>
+    <div class="sec-head"><span class="dot" style="background:#d4af37"></span><h2>⭐ Next tasks</h2>
+    <span class="count">${tasks.filter(isDone).length}/${tasks.length} done</span>
+    <div class="sec-bar"><i style="width:${pct(tasks)}%;background:#d4af37"></i></div></div>
+    <div class="next-panel">${body}</div></section>`;
+}
+
+function toast(msg){
+  const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2400);
+}
+
+document.getElementById("board").addEventListener("click", e=>{
+  const adv=e.target.closest("[data-advance]"), ed=e.target.closest("[data-edit]"), del=e.target.closest("[data-del]");
+  if(adv){
+    const it=items.find(i=>i.id===adv.dataset.advance); if(!it) return;
+    if(isDone(it)){ it.status=0; toast("↩️ Moved back to " + FLOWS[it.type][0]); }
+    else { it.status++; toast(ICONS[FLOWS[it.type][it.status]] + " " + it.title + " → " + FLOWS[it.type][it.status]); }
+    render();
+  } else if(ed){ openSheet(items.find(i=>i.id===ed.dataset.edit)); }
+  else if(del){
+    const it=items.find(i=>i.id===del.dataset.del);
+    if(it && confirm("Delete \"" + it.title + "\"?")){ items=items.filter(i=>i.id!==it.id); render(); toast("🗑️ Deleted"); }
+  }
+});
+document.getElementById("filters").addEventListener("click", e=>{
+  const chip=e.target.closest("[data-filter]"); if(chip){ filter=chip.dataset.filter; render(); }
+});
+
+/* Add / edit sheet */
+const sheet=document.getElementById("sheet"), sheetBg=document.getElementById("sheetBg");
+function setType(type){
+  formType=type;
+  document.querySelectorAll(".type-btn").forEach(b=>b.classList.toggle("on", b.dataset.type===type));
+  document.getElementById("uploadFields").style.display = type==="upload" ? "" : "none";
+  document.getElementById("orderFields").style.display = type==="order" ? "" : "none";
+}
+document.getElementById("typeBtns").addEventListener("click", e=>{
+  const b=e.target.closest("[data-type]"); if(b) setType(b.dataset.type);
+});
+function openSheet(it){
+  editingId = it ? it.id : null;
+  document.getElementById("sheetTitle").textContent = it ? "Edit item" : "Add item";
+  document.getElementById("deleteBtn").style.display = it ? "" : "none";
+  setType(it ? it.type : "upload");
+  document.getElementById("fTitle").value = it ? it.title : "";
+  document.getElementById("fChannel").value = it ? (it.channel||"") : "";
+  document.getElementById("fBuyer").value = it ? (it.buyer||"") : "";
+  document.getElementById("fAmount").value = it ? (it.amount||"") : "";
+  document.getElementById("fDate").value = it ? (it.date||"") : "";
+  document.getElementById("fNote").value = it ? (it.note||"") : "";
+  sheet.classList.add("open"); sheetBg.classList.add("open");
+  setTimeout(()=>document.getElementById("fTitle").focus(), 250);
+}
+function closeSheet(){ sheet.classList.remove("open"); sheetBg.classList.remove("open"); editingId=null; }
+document.getElementById("addBtn").addEventListener("click", ()=>openSheet(null));
+document.getElementById("cancelBtn").addEventListener("click", closeSheet);
+sheetBg.addEventListener("click", closeSheet);
+document.getElementById("deleteBtn").addEventListener("click", ()=>{
+  if(editingId && confirm("Delete this item?")){ items=items.filter(i=>i.id!==editingId); closeSheet(); render(); toast("🗑️ Deleted"); }
+});
+document.getElementById("saveBtn").addEventListener("click", ()=>{
+  const title=document.getElementById("fTitle").value.trim();
+  if(!title){ toast("✏️ Please write a title first"); return; }
+  const data={ type:formType, title,
+    channel:document.getElementById("fChannel").value.trim(),
+    buyer:document.getElementById("fBuyer").value.trim(),
+    amount:document.getElementById("fAmount").value.trim(),
+    date:document.getElementById("fDate").value,
+    note:document.getElementById("fNote").value.trim() };
+  if(editingId){
+    const it=items.find(i=>i.id===editingId);
+    Object.assign(it, data);
+    if(it.status >= FLOWS[it.type].length) it.status = FLOWS[it.type].length - 1;
+    toast("✅ Saved");
+  } else {
+    items.push(Object.assign({id:uid(), status:0}, data));
+    toast("✅ Added: " + title);
+  }
+  closeSheet(); render();
+});
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeSheet(); });
+
+render();
+</script>
+</body>
+</html>
